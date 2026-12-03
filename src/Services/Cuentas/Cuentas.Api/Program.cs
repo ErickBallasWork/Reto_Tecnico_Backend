@@ -17,6 +17,7 @@ app.UseExceptionHandler();
 app.MapHealthChecks("/health");
 app.MapCuentaEndpoints();
 app.MapMovimientoEndpoints();
+app.MapReporteEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

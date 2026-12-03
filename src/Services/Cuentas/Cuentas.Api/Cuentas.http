@@ -79,3 +79,15 @@ Content-Type: application/json
 
 ### Eliminar un movimiento
 DELETE {{baseUrl}}/api/movimientos/{{crearMovimiento.response.body.id}}
+
+### Estado de cuenta de un cliente (dd/MM/yyyy)
+GET {{baseUrl}}/api/reportes?fecha=01/02/2022,28/02/2022&clienteId=1
+
+### Estado de cuenta por fechas, sin filtrar cliente (yyyy-MM-dd)
+GET {{baseUrl}}/api/reportes?fecha=2022-02-01,2022-02-28
+
+### Rango de fechas inválido (400)
+GET {{baseUrl}}/api/reportes?fecha=31/02/2022,28/02/2022
+
+### Cliente inexistente (404)
+GET {{baseUrl}}/api/reportes?fecha=2022-02-01,2022-02-28&clienteId=999

@@ -7,6 +7,7 @@
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="RabbitMQ.Client" Version="7.3.0" />
+    <ProjectReference Include="..\Cuentas.Application\Cuentas.Application.csproj" />
     <ProjectReference Include="..\Cuentas.Domain\Cuentas.Domain.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Contracts\Contracts.csproj" />
   </ItemGroup>

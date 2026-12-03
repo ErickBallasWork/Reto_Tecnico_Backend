@@ -1,3 +1,4 @@
+using Cuentas.Application.Queries;
 using Cuentas.Application.Services;
 using Cuentas.Application.Validators;
 using FluentValidation;
@@ -12,6 +13,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssemblyContaining<CrearCuentaValidator>();
         services.AddScoped<ICuentaService, CuentaService>();
         services.AddScoped<IMovimientoService, MovimientoService>();
+        services.AddScoped<GenerarEstadoCuentaQueryHandler>();
         return services;
     }
 }

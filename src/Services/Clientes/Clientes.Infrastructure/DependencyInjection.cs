@@ -1,4 +1,6 @@
+using Clientes.Application.Messaging;
 using Clientes.Domain.Repositories;
+using Clientes.Infrastructure.Messaging;
 using Clientes.Infrastructure.Persistence;
 using Clientes.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +23,12 @@ public static class DependencyInjection
 
         services.AddDbContext<ClientesDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IClienteRepository, ClienteRepository>();
+        services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));
+        services.AddSingleton<RabbitMqEventPublisher>();
+        services.AddSingleton<IIntegrationEventPublisher>(
+            serviceProvider => serviceProvider.GetRequiredService<RabbitMqEventPublisher>());
+        services.AddHostedService(
+            serviceProvider => serviceProvider.GetRequiredService<RabbitMqEventPublisher>());
         return services;
     }
 }

@@ -1,14 +1,17 @@
 using Clientes.Application.DTOs;
+using Clientes.Application.Messaging;
 using Clientes.Application.Validators;
 using Clientes.Domain.Entities;
 using Clientes.Domain.Exceptions;
 using Clientes.Domain.Repositories;
+using Contracts;
 using FluentValidation;
 
 namespace Clientes.Application.Services;
 
 public sealed class ClienteService(
     IClienteRepository repository,
+    IIntegrationEventPublisher eventPublisher,
     IValidator<CrearClienteRequest> crearValidator,
     IValidator<ActualizarClienteRequest> actualizarValidator,
     IValidator<ActualizarParcialClienteRequest> actualizarParcialValidator) : IClienteService
@@ -41,7 +44,18 @@ public sealed class ClienteService(
             request.Contrasena,
             request.Estado);
 
-        return Mapear(await repository.AgregarAsync(cliente, cancellationToken));
+        var clienteCreado = await repository.AgregarAsync(cliente, cancellationToken);
+        await eventPublisher.PublicarAsync(
+            new ClienteCreadoEvent(
+                Guid.NewGuid(),
+                DateTimeOffset.UtcNow,
+                clienteCreado.ClienteId,
+                clienteCreado.Nombre,
+                clienteCreado.Estado),
+            ClienteEventRoutingKeys.Creado,
+            cancellationToken);
+
+        return Mapear(clienteCreado);
     }
 
     public async Task<ClienteResponse> ActualizarClienteAsync(
@@ -63,7 +77,9 @@ public sealed class ClienteService(
         cliente.CambiarContrasena(request.Contrasena);
         cliente.CambiarEstado(request.Estado);
 
-        return Mapear(await repository.ActualizarAsync(cliente, cancellationToken));
+        var clienteActualizado = await repository.ActualizarAsync(cliente, cancellationToken);
+        await PublicarActualizacionAsync(clienteActualizado, cancellationToken);
+        return Mapear(clienteActualizado);
     }
 
     public async Task<ClienteResponse> ActualizarParcialClienteAsync(
@@ -101,7 +117,9 @@ public sealed class ClienteService(
             cliente.CambiarEstado(request.Estado.Value);
         }
 
-        return Mapear(await repository.ActualizarAsync(cliente, cancellationToken));
+        var clienteActualizado = await repository.ActualizarAsync(cliente, cancellationToken);
+        await PublicarActualizacionAsync(clienteActualizado, cancellationToken);
+        return Mapear(clienteActualizado);
     }
 
     public async Task EliminarClienteAsync(int id, CancellationToken cancellationToken)
@@ -109,7 +127,27 @@ public sealed class ClienteService(
         ValidarId(id);
         var cliente = await ObtenerRequeridoAsync(id, cancellationToken);
         await repository.EliminarAsync(cliente, cancellationToken);
+        await eventPublisher.PublicarAsync(
+            new ClienteEliminadoEvent(
+                Guid.NewGuid(),
+                DateTimeOffset.UtcNow,
+                cliente.ClienteId,
+                cliente.Nombre,
+                false),
+            ClienteEventRoutingKeys.Eliminado,
+            cancellationToken);
     }
+
+    private Task PublicarActualizacionAsync(Cliente cliente, CancellationToken cancellationToken) =>
+        eventPublisher.PublicarAsync(
+            new ClienteActualizadoEvent(
+                Guid.NewGuid(),
+                DateTimeOffset.UtcNow,
+                cliente.ClienteId,
+                cliente.Nombre,
+                cliente.Estado),
+            ClienteEventRoutingKeys.Actualizado,
+            cancellationToken);
 
     private async Task<Cliente> ObtenerRequeridoAsync(int id, CancellationToken cancellationToken)
     {

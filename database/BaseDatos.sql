@@ -42,10 +42,17 @@ SELECT setval(pg_get_serial_sequence('clientes', 'cliente_id'), 3, TRUE);
 CREATE TABLE clientes_replica (
     cliente_id INTEGER PRIMARY KEY,
     nombre VARCHAR(120) NOT NULL,
-    identificacion VARCHAR(30) NOT NULL,
-    direccion VARCHAR(200) NOT NULL,
-    telefono VARCHAR(30) NOT NULL,
+    estado BOOLEAN NOT NULL DEFAULT TRUE,
+    identificacion VARCHAR(30),
+    direccion VARCHAR(200),
+    telefono VARCHAR(30),
     CONSTRAINT uq_clientes_replica_identificacion UNIQUE (identificacion)
+);
+
+CREATE TABLE eventos_procesados (
+    event_id UUID PRIMARY KEY,
+    occurred_on TIMESTAMPTZ NOT NULL,
+    processed_on TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE cuentas (

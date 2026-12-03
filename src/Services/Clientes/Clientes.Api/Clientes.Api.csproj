@@ -3,6 +3,8 @@
     <RootNamespace>Clientes.Api</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+    <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
     <ProjectReference Include="..\Clientes.Application\Clientes.Application.csproj" />
     <ProjectReference Include="..\Clientes.Infrastructure\Clientes.Infrastructure.csproj" />
   </ItemGroup>

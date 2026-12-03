@@ -3,6 +3,7 @@
     <RootNamespace>Clientes.Application</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.0.0" />
     <ProjectReference Include="..\Clientes.Domain\Clientes.Domain.csproj" />
   </ItemGroup>
 </Project>

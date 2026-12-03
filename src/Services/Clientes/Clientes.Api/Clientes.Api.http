@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:5001
+
+### Obtener clientes
+GET {{baseUrl}}/api/clientes
+
+### Obtener cliente por id
+GET {{baseUrl}}/api/clientes/1
+
+### Crear cliente
+POST {{baseUrl}}/api/clientes
+Content-Type: application/json
+
+{
+  "nombre": "Ana Perez",
+  "genero": "Femenino",
+  "edad": 30,
+  "identificacion": "0102030499",
+  "direccion": "Av. Central 123",
+  "telefono": "0991234567",
+  "contrasena": "clave-segura",
+  "estado": true
+}
+
+### Actualizar cliente
+PUT {{baseUrl}}/api/clientes/1
+Content-Type: application/json
+
+{
+  "nombre": "Ana Perez",
+  "genero": "Femenino",
+  "edad": 31,
+  "identificacion": "0102030499",
+  "direccion": "Av. Central 456",
+  "telefono": "0991234567",
+  "contrasena": "clave-segura",
+  "estado": true
+}
+
+### Actualizar estado parcialmente
+PATCH {{baseUrl}}/api/clientes/1
+Content-Type: application/json
+
+{
+  "estado": false
+}
+
+### Eliminar cliente
+DELETE {{baseUrl}}/api/clientes/1

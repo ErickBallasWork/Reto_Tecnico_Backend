@@ -28,7 +28,14 @@ public sealed class CuentasDbContext(DbContextOptions<CuentasDbContext> options)
         {
             entity.ToTable("cuentas");
             entity.HasKey(cuenta => cuenta.Id);
-            entity.Property(cuenta => cuenta.Id).HasColumnName("cuenta_id").UseIdentityByDefaultColumn();
+            var cuentaId = entity.Property(cuenta => cuenta.Id)
+                .HasColumnName("cuenta_id")
+                .ValueGeneratedOnAdd();
+            if (Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL")
+            {
+                cuentaId.UseIdentityByDefaultColumn();
+            }
+
             entity.Property(cuenta => cuenta.NumeroCuenta).HasColumnName("numero_cuenta").HasMaxLength(30).IsRequired();
             entity.HasIndex(cuenta => cuenta.NumeroCuenta).IsUnique().HasDatabaseName("uq_cuentas_numero_cuenta");
             entity.Property(cuenta => cuenta.TipoCuenta).HasColumnName("tipo").HasMaxLength(30).IsRequired();
@@ -46,13 +53,21 @@ public sealed class CuentasDbContext(DbContextOptions<CuentasDbContext> options)
         {
             entity.ToTable("movimientos");
             entity.HasKey(movimiento => movimiento.Id);
-            entity.Property(movimiento => movimiento.Id)
+            var movimientoId = entity.Property(movimiento => movimiento.Id)
                 .HasColumnName("movimiento_id")
-                .UseIdentityByDefaultColumn();
-            entity.Property(movimiento => movimiento.Fecha)
+                .ValueGeneratedOnAdd();
+            if (Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL")
+            {
+                movimientoId.UseIdentityByDefaultColumn();
+            }
+
+            var fecha = entity.Property(movimiento => movimiento.Fecha)
                 .HasColumnName("fecha")
-                .HasColumnType("timestamp with time zone")
                 .IsRequired();
+            if (Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL")
+            {
+                fecha.HasColumnType("timestamp with time zone");
+            }
             entity.Property(movimiento => movimiento.TipoMovimiento)
                 .HasColumnName("tipo_movimiento")
                 .HasMaxLength(30)

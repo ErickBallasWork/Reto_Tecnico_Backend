@@ -50,6 +50,29 @@ public sealed class CuentaTests
         Assert.Equal(-25, movimiento.Valor);
     }
 
+    [Fact]
+    public void RegistrarMovimiento_DepositAddsToBalance()
+    {
+        var cuenta = CrearCuenta();
+
+        var movimiento = cuenta.RegistrarMovimiento(600, "Depósito", DateTime.UtcNow);
+
+        Assert.Equal(700, cuenta.SaldoActual);
+        Assert.Equal(700, movimiento.Saldo);
+        Assert.Equal(600, movimiento.Valor);
+    }
+
+    [Fact]
+    public void RegistrarMovimiento_WithdrawalRetainsSignedValue()
+    {
+        var cuenta = CrearCuenta();
+
+        var movimiento = cuenta.RegistrarMovimiento(-40, "Retiro", DateTime.UtcNow);
+
+        Assert.Equal(60, cuenta.SaldoActual);
+        Assert.Equal(-40, movimiento.Valor);
+    }
+
     private static Cuenta CrearCuenta(bool estado = true) =>
         new("478758", "Ahorro", 100, 1, estado);
 }

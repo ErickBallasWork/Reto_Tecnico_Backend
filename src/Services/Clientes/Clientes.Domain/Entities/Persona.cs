@@ -39,12 +39,19 @@ public abstract class Persona
         string direccion,
         string telefono)
     {
-        Nombre = ValidarTexto(nombre, nameof(nombre), 120);
-        Genero = ValidarTextoOpcional(genero, nameof(genero), 30);
-        Edad = ValidarEdad(edad);
-        Identificacion = ValidarTexto(identificacion, nameof(identificacion), 30);
-        Direccion = ValidarTexto(direccion, nameof(direccion), 200);
-        Telefono = ValidarTexto(telefono, nameof(telefono), 30);
+        var nombreValidado = ValidarTexto(nombre, nameof(nombre), 120);
+        var generoValidado = ValidarTextoOpcional(genero, nameof(genero), 30);
+        var edadValidada = ValidarEdad(edad);
+        var identificacionValidada = ValidarTexto(identificacion, nameof(identificacion), 30);
+        var direccionValidada = ValidarTexto(direccion, nameof(direccion), 200);
+        var telefonoValidado = ValidarTexto(telefono, nameof(telefono), 30);
+
+        Nombre = nombreValidado;
+        Genero = generoValidado;
+        Edad = edadValidada;
+        Identificacion = identificacionValidada;
+        Direccion = direccionValidada;
+        Telefono = telefonoValidado;
     }
 
     private static string ValidarTexto(string valor, string parametro, int longitudMaxima)

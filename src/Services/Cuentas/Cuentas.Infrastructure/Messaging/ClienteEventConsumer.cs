@@ -1,7 +1,5 @@
 using System.Text.Json;
 using Contracts;
-using Cuentas.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -164,29 +162,8 @@ public sealed class ClienteEventConsumer(
         CancellationToken cancellationToken)
     {
         await using var scope = scopeFactory.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<CuentasDbContext>();
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-
-        var nuevoEvento = await dbContext.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO eventos_procesados (event_id, occurred_on) VALUES ({integrationEvent.EventId}, {integrationEvent.OccurredOn}) ON CONFLICT (event_id) DO NOTHING",
-            cancellationToken);
-        if (nuevoEvento == 0)
-        {
-            await transaction.CommitAsync(cancellationToken);
-            logger.LogInformation("Evento repetido {EventId}; ya fue procesado.", integrationEvent.EventId);
-            return;
-        }
-
-        var estado = integrationEvent is ClienteEliminadoEvent ? false : integrationEvent.Estado;
-        await dbContext.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO clientes_replica (cliente_id, nombre, estado) VALUES ({integrationEvent.ClienteId}, {integrationEvent.Nombre}, {estado}) ON CONFLICT (cliente_id) DO UPDATE SET nombre = EXCLUDED.nombre, estado = EXCLUDED.estado",
-            cancellationToken);
-
-        await transaction.CommitAsync(cancellationToken);
-        logger.LogInformation(
-            "Evento {EventId} sincronizó el cliente {ClienteId}.",
-            integrationEvent.EventId,
-            integrationEvent.ClienteId);
+        var processor = scope.ServiceProvider.GetRequiredService<ClienteEventProcessor>();
+        await processor.ProcesarAsync(integrationEvent, cancellationToken);
     }
 
     private static IClienteIntegrationEvent Deserializar(string routingKey, byte[] payload)

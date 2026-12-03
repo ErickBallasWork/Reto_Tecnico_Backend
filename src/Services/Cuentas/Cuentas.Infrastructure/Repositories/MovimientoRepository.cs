@@ -120,9 +120,11 @@ public sealed class MovimientoRepository(CuentasDbContext dbContext) : IMovimien
     }
 
     private Task<Cuenta?> ObtenerCuentaConBloqueoAsync(int cuentaId, CancellationToken cancellationToken) =>
-        dbContext.Cuentas
-            .FromSqlInterpolated($"SELECT * FROM cuentas WHERE cuenta_id = {cuentaId} FOR UPDATE")
-            .SingleOrDefaultAsync(cancellationToken);
+        dbContext.Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL"
+            ? dbContext.Cuentas
+                .FromSqlInterpolated($"SELECT * FROM cuentas WHERE cuenta_id = {cuentaId} FOR UPDATE")
+                .SingleOrDefaultAsync(cancellationToken)
+            : dbContext.Cuentas.SingleOrDefaultAsync(cuenta => cuenta.Id == cuentaId, cancellationToken);
 
     private Task<bool> ExisteMovimientoPosteriorAsync(
         Movimiento movimiento,

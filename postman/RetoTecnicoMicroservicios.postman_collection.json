@@ -1,0 +1,925 @@
+{
+  "info": {
+    "_postman_id": "30ce4453-0478-4ad0-9c89-9044b7f51b48",
+    "name": "Reto Técnico - Microservicios",
+    "description": "Colección v2.1 para probar CRUD de clientes, cuentas y movimientos, los casos de uso financieros y los reportes. Ejecutar en orden contra una base inicializada con database/BaseDatos.sql.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.collectionVariables.set('expectedStatus', '200');"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const expectedStatus = Number(pm.collectionVariables.get('expectedStatus') || 200);",
+          "pm.test(`HTTP ${expectedStatus}`, function () { pm.response.to.have.status(expectedStatus); });",
+          "if (expectedStatus === 204) {",
+          "  pm.test('DELETE devuelve cuerpo vacío', function () { pm.expect(pm.response.text()).to.eql(''); });",
+          "} else {",
+          "  pm.test('El cuerpo de respuesta es JSON válido', function () { pm.expect(function () { pm.response.json(); }).to.not.throw(); });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "CRUD - Clientes",
+      "item": [
+        {
+          "name": "GET - Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlClientes}}/api/clientes/"
+          }
+        },
+        {
+          "name": "GET - Obtener cliente Jose Lema",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlClientes}}/api/clientes/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Se devuelve Jose Lema', function () { pm.expect(pm.response.json().nombre).to.eql('Jose Lema'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - Crear cliente temporal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cliente Postman\",\n  \"genero\": \"Otro\",\n  \"edad\": 30,\n  \"identificacion\": \"{{identificacionPostman}}\",\n  \"direccion\": \"Av. Pruebas 123\",\n  \"telefono\": \"0990000000\",\n  \"contrasena\": \"postman123\",\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlClientes}}/api/clientes/"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');",
+                  "pm.collectionVariables.set('identificacionPostman', 'POSTMAN-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cliente = pm.response.json();",
+                  "pm.test('Cliente creado con identificadores', function () {",
+                  "  pm.expect(cliente.id).to.be.a('number');",
+                  "  pm.expect(cliente.clienteId).to.be.a('number');",
+                  "  pm.collectionVariables.set('clienteNuevoId', String(cliente.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - Actualizar cliente temporal",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cliente Postman Actualizado\",\n  \"genero\": \"Otro\",\n  \"edad\": 31,\n  \"identificacion\": \"{{identificacionPostman}}\",\n  \"direccion\": \"Av. Pruebas 456\",\n  \"telefono\": \"0990000001\",\n  \"contrasena\": \"postman123\",\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlClientes}}/api/clientes/{{clienteNuevoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Se actualizó el nombre', function () { pm.expect(pm.response.json().nombre).to.eql('Cliente Postman Actualizado'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH - Cambiar dirección del cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direccion\": \"Av. Pruebas 789\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlClientes}}/api/clientes/{{clienteNuevoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Se actualizó parcialmente la dirección', function () { pm.expect(pm.response.json().direccion).to.eql('Av. Pruebas 789'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Eliminar cliente temporal",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{urlClientes}}/api/clientes/{{clienteNuevoId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '204');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CRUD - Cuentas",
+      "item": [
+        {
+          "name": "GET - Listar cuentas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlCuentas}}/api/cuentas"
+          }
+        },
+        {
+          "name": "GET - Obtener cuenta inicial Jose Lema",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlCuentas}}/api/cuentas/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cuenta inicial 478758', function () { pm.expect(pm.response.json().numeroCuenta).to.eql('478758'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - Crear cuenta temporal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"{{numeroCuentaCrud}}\",\n  \"tipoCuenta\": \"Ahorro\",\n  \"saldoInicial\": 50,\n  \"clienteId\": 1,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/cuentas"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');",
+                  "pm.collectionVariables.set('numeroCuentaCrud', 'PC-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cuenta = pm.response.json();",
+                  "pm.test('Cuenta creada y lista para las pruebas de movimientos', function () {",
+                  "  pm.expect(cuenta.id).to.be.a('number');",
+                  "  pm.collectionVariables.set('cuentaCrudId', String(cuenta.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Obtener cuenta temporal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlCuentas}}/api/cuentas/{{cuentaCrudId}}"
+          }
+        },
+        {
+          "name": "PUT - Actualizar cuenta temporal",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"{{numeroCuentaCrud}}\",\n  \"tipoCuenta\": \"Corriente\",\n  \"clienteId\": 1,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/cuentas/{{cuentaCrudId}}"
+          }
+        },
+        {
+          "name": "PATCH - Actualizar tipo de cuenta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoCuenta\": \"Ahorro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/cuentas/{{cuentaCrudId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD - Movimientos",
+      "item": [
+        {
+          "name": "GET - Listar movimientos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlCuentas}}/api/movimientos"
+          }
+        },
+        {
+          "name": "POST - Crear movimiento temporal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaId\": {{cuentaCrudId}},\n  \"tipoMovimiento\": \"Deposito\",\n  \"valor\": 10,\n  \"fecha\": \"{{fechaCrud}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/movimientos"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');",
+                  "pm.collectionVariables.set('fechaCrud', new Date().toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const movimiento = pm.response.json();",
+                  "pm.test('Movimiento temporal creado', function () {",
+                  "  pm.expect(movimiento.saldo).to.eql(60);",
+                  "  pm.collectionVariables.set('movimientoCrudId', String(movimiento.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Obtener movimiento temporal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlCuentas}}/api/movimientos/{{movimientoCrudId}}"
+          }
+        },
+        {
+          "name": "PUT - Actualizar movimiento temporal",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoMovimiento\": \"Deposito\",\n  \"valor\": 20,\n  \"fecha\": \"{{fechaCrud}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/movimientos/{{movimientoCrudId}}"
+          }
+        },
+        {
+          "name": "PATCH - Actualizar movimiento temporal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/movimientos/{{movimientoCrudId}}"
+          }
+        },
+        {
+          "name": "DELETE - Eliminar movimiento temporal",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{urlCuentas}}/api/movimientos/{{movimientoCrudId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '204');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Casos de uso del enunciado",
+      "item": [
+        {
+          "name": "CU-01 - Crear cuenta de Jose Lema",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"{{numeroCuentaJose}}\",\n  \"tipoCuenta\": \"Ahorro\",\n  \"saldoInicial\": 2000,\n  \"clienteId\": 1,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/cuentas"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');",
+                  "pm.collectionVariables.set('numeroCuentaJose', 'CU1-J-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cuenta = pm.response.json();",
+                  "pm.test('Cuenta de Jose inicia en 2000', function () {",
+                  "  pm.expect(cuenta.saldoInicial).to.eql(2000);",
+                  "  pm.collectionVariables.set('cuentaJosePruebaId', String(cuenta.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CU-01 - Retiro de Jose Lema (-575)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaId\": {{cuentaJosePruebaId}},\n  \"tipoMovimiento\": \"Retiro\",\n  \"valor\": -575,\n  \"fecha\": \"2022-02-10T10:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/movimientos"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const movimiento = pm.response.json();",
+                  "pm.test('Saldo de Jose después del retiro es 1425', function () {",
+                  "  pm.expect(movimiento.saldo).to.eql(1425);",
+                  "  pm.collectionVariables.set('movimientoJoseId', String(movimiento.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CU-02 - Crear cuenta de Marianela Montalvo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"{{numeroCuentaMarianela}}\",\n  \"tipoCuenta\": \"Corriente\",\n  \"saldoInicial\": 100,\n  \"clienteId\": 2,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/cuentas"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');",
+                  "pm.collectionVariables.set('numeroCuentaMarianela', 'CU2-M-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('cuentaMarianelaPruebaId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CU-02 - Depósito de Marianela Montalvo (+600)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaId\": {{cuentaMarianelaPruebaId}},\n  \"tipoMovimiento\": \"Deposito\",\n  \"valor\": 600,\n  \"fecha\": \"2022-02-11T10:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/movimientos"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const movimiento = pm.response.json();",
+                  "pm.test('Saldo de Marianela después del depósito es 700', function () {",
+                  "  pm.expect(movimiento.saldo).to.eql(700);",
+                  "  pm.collectionVariables.set('movimientoMarianelaId', String(movimiento.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CU-03 - Crear cuenta de Juan Osorio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"{{numeroCuentaJuan}}\",\n  \"tipoCuenta\": \"Ahorros\",\n  \"saldoInicial\": 0,\n  \"clienteId\": 3,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/cuentas"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');",
+                  "pm.collectionVariables.set('numeroCuentaJuan', 'CU3-J-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('cuentaJuanPruebaId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CU-03 - Depósito de Juan Osorio (+150)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaId\": {{cuentaJuanPruebaId}},\n  \"tipoMovimiento\": \"Deposito\",\n  \"valor\": 150,\n  \"fecha\": \"2022-02-12T10:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/movimientos"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '201');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const movimiento = pm.response.json();",
+                  "pm.test('Saldo de Juan después del depósito es 150', function () {",
+                  "  pm.expect(movimiento.saldo).to.eql(150);",
+                  "  pm.collectionVariables.set('movimientoJuanId', String(movimiento.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CU-04 - Retiro excede saldo (debe responder Saldo no disponible)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaId\": {{cuentaJosePruebaId}},\n  \"tipoMovimiento\": \"Retiro\",\n  \"valor\": -1500,\n  \"fecha\": \"2022-02-10T11:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{urlCuentas}}/api/movimientos"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '400');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('El detalle de error coincide exactamente', function () {",
+                  "  pm.expect(pm.response.json().detail).to.eql('Saldo no disponible');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CU-05 - Reporte de febrero para Jose Lema",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlCuentas}}/api/reportes?fecha=01%2F02%2F2022%2C28%2F02%2F2022&clienteId=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const reporte = pm.response.json();",
+                  "pm.test('El reporte incluye movimiento y saldo de Jose Lema', function () {",
+                  "  const jose = reporte.find(item => item.cliente === 'Jose Lema');",
+                  "  pm.expect(jose).to.exist;",
+                  "  pm.expect(jose.numeroCuenta).to.eql(pm.collectionVariables.get('numeroCuentaJose'));",
+                  "  pm.expect(jose.movimiento).to.eql('-575.00');",
+                  "  pm.expect(jose.saldoDisponible).to.eql(1425);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CU-05 - Reporte de febrero de todos los clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{urlCuentas}}/api/reportes?fecha=2022-02-01,2022-02-28"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const reporte = pm.response.json();",
+                  "pm.test('El rango incluye los tres clientes', function () {",
+                  "  const nombres = [...new Set(reporte.map(item => item.cliente))];",
+                  "  pm.expect(nombres).to.include.members(['Jose Lema', 'Marianela Montalvo', 'Juan Osorio']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Limpieza - cuentas temporales de los casos",
+      "item": [
+        {
+          "name": "DELETE - Cuenta CRUD temporal",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{urlCuentas}}/api/cuentas/{{cuentaCrudId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '204');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Cuenta de Jose Lema creada para CU-01",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{urlCuentas}}/api/cuentas/{{cuentaJosePruebaId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '204');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Cuenta de Marianela creada para CU-02",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{urlCuentas}}/api/cuentas/{{cuentaMarianelaPruebaId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '204');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Cuenta de Juan Osorio creada para CU-03",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{urlCuentas}}/api/cuentas/{{cuentaJuanPruebaId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('expectedStatus', '204');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "urlClientes",
+      "value": "http://localhost:5001",
+      "type": "string"
+    },
+    {
+      "key": "urlCuentas",
+      "value": "http://localhost:5002",
+      "type": "string"
+    }
+  ]
+}

@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IClienteReplicaRepository, ClienteReplicaRepository>();
         services.AddScoped<IMovimientoRepository, MovimientoRepository>();
         services.AddScoped<IEstadoCuentaReadRepository, EstadoCuentaReadRepository>();
+        services.AddScoped<ClienteEventProcessor>();
         services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));
         services.AddHostedService<ClienteEventConsumer>();
         return services;

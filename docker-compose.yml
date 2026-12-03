@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-reto}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reto_local}
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/BaseDatos.sql:/docker-entrypoint-initdb.d/01-BaseDatos.sql:ro
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=50"]
+    mem_limit: 2g
+    shm_size: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-reto}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-reto_local}
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none"
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  ms-clientes:
+    build:
+      context: .
+      dockerfile: src/Services/Clientes/Dockerfile
+    ports:
+      - "5001:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      DOTNET_GCHeapHardLimitPercent: "65"
+      ConnectionStrings__Clientes: "Host=postgres;Port=5432;Database=db_clientes;Username=${POSTGRES_USER:-reto};Password=${POSTGRES_PASSWORD:-reto_local}"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: ${RABBITMQ_USER:-reto}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-reto_local}
+    mem_limit: 768m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  ms-cuentas:
+    build:
+      context: .
+      dockerfile: src/Services/Cuentas/Dockerfile
+    ports:
+      - "5002:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      DOTNET_GCHeapHardLimitPercent: "65"
+      ConnectionStrings__Cuentas: "Host=postgres;Port=5432;Database=db_cuentas;Username=${POSTGRES_USER:-reto};Password=${POSTGRES_PASSWORD:-reto_local}"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: ${RABBITMQ_USER:-reto}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-reto_local}
+    mem_limit: 768m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

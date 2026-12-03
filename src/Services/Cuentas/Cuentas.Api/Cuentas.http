@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5002
+
+### Obtener todas las cuentas
+GET {{baseUrl}}/api/cuentas
+
+### Obtener una cuenta
+GET {{baseUrl}}/api/cuentas/1
+
+### Crear una cuenta
+# @name crearCuenta
+POST {{baseUrl}}/api/cuentas
+Content-Type: application/json
+
+{
+  "numeroCuenta": "900001",
+  "tipoCuenta": "Ahorro",
+  "saldoInicial": 50,
+  "clienteId": 1,
+  "estado": true
+}
+
+### Actualizar una cuenta
+PUT {{baseUrl}}/api/cuentas/{{crearCuenta.response.body.id}}
+Content-Type: application/json
+
+{
+  "numeroCuenta": "900001",
+  "tipoCuenta": "Ahorro",
+  "clienteId": 1,
+  "estado": true
+}
+
+### Actualizar parcialmente una cuenta
+PATCH {{baseUrl}}/api/cuentas/{{crearCuenta.response.body.id}}
+Content-Type: application/json
+
+{
+  "estado": false
+}
+
+### Eliminar una cuenta
+DELETE {{baseUrl}}/api/cuentas/{{crearCuenta.response.body.id}}
+
+### Obtener todos los movimientos
+GET {{baseUrl}}/api/movimientos
+
+### Obtener un movimiento
+GET {{baseUrl}}/api/movimientos/1
+
+### Crear un movimiento
+# @name crearMovimiento
+POST {{baseUrl}}/api/movimientos
+Content-Type: application/json
+
+{
+  "cuentaId": 1,
+  "tipoMovimiento": "Deposito",
+  "valor": 10,
+  "fecha": "2026-03-10T12:00:00Z"
+}
+
+### Actualizar un movimiento
+PUT {{baseUrl}}/api/movimientos/{{crearMovimiento.response.body.id}}
+Content-Type: application/json
+
+{
+  "tipoMovimiento": "Deposito",
+  "valor": 20,
+  "fecha": "2026-03-10T12:00:00Z"
+}
+
+### Actualizar parcialmente un movimiento
+PATCH {{baseUrl}}/api/movimientos/{{crearMovimiento.response.body.id}}
+Content-Type: application/json
+
+{
+  "valor": 15
+}
+
+### Eliminar un movimiento
+DELETE {{baseUrl}}/api/movimientos/{{crearMovimiento.response.body.id}}

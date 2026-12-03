@@ -5,4 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Cuentas.Domain\Cuentas.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.0.0" />
+  </ItemGroup>
 </Project>

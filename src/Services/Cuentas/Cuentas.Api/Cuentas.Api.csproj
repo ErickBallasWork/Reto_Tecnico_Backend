@@ -6,4 +6,8 @@
     <ProjectReference Include="..\Cuentas.Application\Cuentas.Application.csproj" />
     <ProjectReference Include="..\Cuentas.Infrastructure\Cuentas.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+    <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
+  </ItemGroup>
 </Project>

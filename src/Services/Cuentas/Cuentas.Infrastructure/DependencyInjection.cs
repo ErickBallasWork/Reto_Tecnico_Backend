@@ -1,5 +1,7 @@
 using Cuentas.Infrastructure.Messaging;
 using Cuentas.Infrastructure.Persistence;
+using Cuentas.Infrastructure.Repositories;
+using Cuentas.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +21,9 @@ public static class DependencyInjection
         }
 
         services.AddDbContext<CuentasDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddScoped<ICuentaRepository, CuentaRepository>();
+        services.AddScoped<IClienteReplicaRepository, ClienteReplicaRepository>();
+        services.AddScoped<IMovimientoRepository, MovimientoRepository>();
         services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));
         services.AddHostedService<ClienteEventConsumer>();
         return services;
